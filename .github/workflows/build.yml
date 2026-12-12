@@ -1,4 +1,4 @@
-name: Gerar APK
+name: Gerar APK LF
 
 on:
   workflow_dispatch:
@@ -29,12 +29,41 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Compilar APK
-        run: gradle assembleDebug --stacktrace
+      - name: Preparar chave digital
+        env:
+          LF_KEYSTORE_BASE64: ${{ secrets.LF_KEYSTORE_BASE64 }}
+        run: |
+          umask 077
+          printf '%s' "$LF_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/wilson-lf.jks"
+          test -s "$RUNNER_TEMP/wilson-lf.jks"
+          echo "LF_KEYSTORE_PATH=$RUNNER_TEMP/wilson-lf.jks" >> "$GITHUB_ENV"
+
+      - name: Compilar APK Release
+        env:
+          LF_KEYSTORE_PASSWORD: ${{ secrets.LF_KEYSTORE_PASSWORD }}
+          LF_KEY_ALIAS: ${{ secrets.LF_KEY_ALIAS }}
+          LF_KEY_PASSWORD: ${{ secrets.LF_KEY_PASSWORD }}
+        run: gradle assembleRelease --stacktrace
+
+      - name: Verificar assinatura digital
+        run: |
+          APK="app/build/outputs/apk/release/app-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" > "$RUNNER_TEMP/assinatura.txt"
+          cat "$RUNNER_TEMP/assinatura.txt"
+          grep -qi "ae9eb67fcbc487d87ac75cfa50931d5c22729fb2325ba3bdaf73b77d74b88376" "$RUNNER_TEMP/assinatura.txt"
+
+      - name: Renomear APK
+        run: |
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release.apk dist/LF-3.1.4.apk
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: LCF-Personal-Fit-3.0
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: LF-3.1.4-Wilson-Technology
+          path: dist/LF-3.1.4.apk
           if-no-files-found: error
+
+      - name: Remover chave temporaria
+        if: always()
+        run: rm -f "$RUNNER_TEMP/wilson-lf.jks"
