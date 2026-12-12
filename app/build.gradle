@@ -13,4 +13,23 @@ android {
         versionCode 2
         versionName '3.1.4'
     }
+
+    signingConfigs {
+        release {
+            storeFile file(
+                System.getenv('LF_KEYSTORE_PATH')
+                ?: 'wilson-lf.jks'
+            )
+            storePassword System.getenv('LF_KEYSTORE_PASSWORD')
+            keyAlias System.getenv('LF_KEY_ALIAS')
+            keyPassword System.getenv('LF_KEY_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.release
+            minifyEnabled false
+        }
+    }
 }
