@@ -55,13 +55,13 @@ jobs:
       - name: Renomear APK
         run: |
           mkdir -p dist
-          cp app/build/outputs/apk/release/app-release.apk dist/LF-3.1.5.apk
+          cp app/build/outputs/apk/release/app-release.apk dist/LF-3.1.6.apk
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
-          name: LF-3.1.5-Wilson-Technology
-          path: dist/LF-3.1.5.apk
+          name: LF-3.1.6-Wilson-Technology
+          path: dist/LF-3.1.6.apk
           if-no-files-found: error
 
       - name: Remover chave temporaria
