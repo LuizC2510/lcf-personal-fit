@@ -230,6 +230,32 @@ public class MainActivity extends Activity {
     }
 
     public class AndroidBridge {
+        @JavascriptInterface
+        public void keepScreenAwake(boolean enabled) {
+            runOnUiThread(() -> {
+                if (enabled) getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                else getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            });
+        }
+
+        @JavascriptInterface
+        public void restAlert(boolean sound, boolean vibrate, int volume) {
+            runOnUiThread(() -> {
+                if (vibrate) {
+                    android.os.Vibrator v = (android.os.Vibrator) getSystemService(VIBRATOR_SERVICE);
+                    if (v != null && v.hasVibrator()) v.vibrate(android.os.VibrationEffect.createWaveform(new long[]{0,200,150,200,150,200}, -1));
+                }
+                if (sound) {
+                    try {
+                        android.media.ToneGenerator tone = new android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, Math.max(0, Math.min(100, Math.round(volume * 1.2f))));
+                        android.os.Handler handler = new android.os.Handler(android.os.Looper.getMainLooper());
+                        for (int i=0;i<3;i++) handler.postDelayed(() -> tone.startTone(android.media.ToneGenerator.TONE_PROP_BEEP, 250), i*420L);
+                        handler.postDelayed(tone::release, 1200);
+                    } catch (RuntimeException ignored) {}
+                }
+            });
+        }
+
 
         @JavascriptInterface
         public void exportBackup(String json) {
