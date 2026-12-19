@@ -1,2 +1,3 @@
-# LCF Personal Fit Android
-Projeto Android WebView com conteúdo local da versão 3.0. Dados de perfil iniciais são exemplos genéricos; configure no aparelho. Não publique backups pessoais. Envie os arquivos preservando pastas ao GitHub, abra Actions > Gerar APK > Run workflow. Baixe o artefato ZIP e extraia app-debug.apk. APK de teste, não distribuição comercial. Para atualizações estáveis será necessário manter uma chave de assinatura própria. Faça backup antes de trocar versões. Não testado em dispositivo.
+# LF 3.1.5 — Wilson Technology
+
+Aplicativo Android WebView local. Atualização incremental: edição de séries, descanso sonoro, histórico por série, catálogo e Pilates solo. Preserve a assinatura Release e faça backup antes de instalar. Compile em Actions > Gerar APK LF. Não publique dados pessoais nem chaves. Validação em dispositivo pendente.
